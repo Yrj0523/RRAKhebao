@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1677ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="人人安康核保">
+<meta name="mobile-web-app-capable" content="yes">
+<title>人人安康智能核保</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<style>
+:root{
+  --primary:#1677ff;
+  --primary-dark:#0958d9;
+  --primary-light:#e6f4ff;
+  --success:#52c41a;
+  --success-bg:#f6ffed;
+  --danger:#ff4d4f;
+  --danger-bg:#fff2f0;
+  --warning:#faad14;
+  --text:#1f1f1f;
+  --text-2:#595959;
+  --text-3:#8c8c8c;
+  --border:#f0f0f0;
+  --bg:#f5f7fa;
+  --card:#ffffff;
+  --radius:12px;
+  --shadow:0 2px 8px rgba(0,0,0,0.06);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Helvetica,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:15px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  padding-top:var(--safe-top);
+  padding-bottom:var(--safe-bottom);
+  overflow-x:hidden;
+}
+/* 顶部栏 */
+.appbar{
+  position:sticky;top:0;z-index:100;
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff;
+  padding:14px 16px;
+  box-shadow:0 2px 8px rgba(22,119,255,0.25);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.appbar .title{font-size:18px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.appbar .title .logo{font-size:22px;}
+.appbar .subtitle{font-size:11px;opacity:0.85;margin-top:2px;}
+.appbar .actions{display:flex;gap:6px;}
+.appbar .icon-btn{
+  width:36px;height:36px;border:none;background:rgba(255,255,255,0.18);
+  color:#fff;border-radius:50%;font-size:17px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s;
+}
+.appbar .icon-btn:active{background:rgba(255,255,255,0.35);}
+
+/* 主体容器 */
+.container{max-width:680px;margin:0 auto;padding:14px 14px 80px;}
+
+/* 首页 */
+.home-hero{
+  background:linear-gradient(135deg,#e6f4ff,#f0f5ff);
+  border-radius:16px;padding:20px 18px;margin-bottom:16px;
+  border:1px solid #d6e4ff;
+}
+.home-hero h2{font-size:18px;color:var(--primary-dark);margin-bottom:8px;}
+.home-hero p{font-size:13px;color:var(--text-2);}
+.home-stats{display:flex;gap:12px;margin-top:14px;}
+.home-stats .stat{
+  flex:1;background:#fff;border-radius:10px;padding:10px;text-align:center;
+  box-shadow:var(--shadow);
+}
+.home-stats .stat .num{font-size:20px;font-weight:700;color:var(--primary);}
+.home-stats .stat .lbl{font-size:11px;color:var(--text-3);margin-top:2px;}
+
+/* 搜索框 */
+.search-wrap{position:relative;margin-bottom:14px;}
+.search-wrap input{
+  width:100%;height:44px;border:1.5px solid var(--border);border-radius:22px;
+  padding:0 20px 0 42px;font-size:15px;background:var(--card);
+  outline:none;transition:border-color .2s;
+}
+.search-wrap input:focus{border-color:var(--primary);}
+.search-wrap .ico{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  font-size:18px;color:var(--text-3);pointer-events:none;
+}
+
+/* 模块列表 */
+.module-list{display:flex;flex-direction:column;gap:14px;}
+.module{
+  background:var(--card);border-radius:var(--radius);overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.module-head{
+  padding:14px 16px;background:linear-gradient(90deg,#fafcff,#f0f5ff);
+  display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;border-left:4px solid var(--primary);
+}
+.module-head:active{background:#e6f4ff;}
+.module-head .name{font-size:15px;font-weight:600;color:var(--text);}
+.module-head .meta{font-size:12px;color:var(--text-3);}
+.module-head .arrow{transition:transform .25s;color:var(--text-3);font-size:12px;}
+.module-head .arrow.open{transform:rotate(180deg);}
+.module-body{display:none;padding:6px 8px 8px;}
+.module-body.open{display:block;}
+.disease-item{
+  padding:12px 12px;border-radius:8px;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background .15s;
+}
+.disease-item:active{background:var(--primary-light);}
+.disease-item .name{font-size:14px;color:var(--text);flex:1;padding-right:8px;}
+.disease-item .tag{
+  font-size:10px;padding:2px 7px;border-radius:10px;white-space:nowrap;
+}
+.disease-item .tag.ask{background:var(--primary-light);color:var(--primary-dark);}
+.disease-item .tag.noask{background:#f5f5f5;color:var(--text-3);}
+.disease-item .arrow{color:var(--text-3);font-size:12px;margin-left:6px;}
+
+/* 搜索结果 */
+.search-results{display:flex;flex-direction:column;gap:8px;}
+.search-results .disease-item{background:var(--card);box-shadow:var(--shadow);}
+.search-results .disease-item .module-label{font-size:11px;color:var(--text-3);display:block;margin-bottom:2px;}
+.search-empty{text-align:center;padding:40px 20px;color:var(--text-3);font-size:14px;}
+
+/* 问答流程页 */
+.flow-container{display:flex;flex-direction:column;gap:14px;}
+.breadcrumb{
+  font-size:12px;color:var(--text-3);background:var(--card);
+  padding:10px 14px;border-radius:10px;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:4px;flex-wrap:wrap;
+}
+.breadcrumb span{color:var(--text-2);}
+.breadcrumb .sep{color:var(--text-3);margin:0 2px;}
+.breadcrumb .cur{color:var(--primary);font-weight:600;}
+
+/* 进度条 */
+.progress-wrap{
+  background:var(--card);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);
+}
+.progress-bar{
+  height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden;margin-bottom:8px;
+}
+.progress-bar .fill{
+  height:100%;background:linear-gradient(90deg,var(--primary),#4096ff);
+  border-radius:3px;transition:width .35s ease;
+}
+.progress-info{display:flex;justify-content:space-between;font-size:11px;color:var(--text-3);}
+.progress-info .step{color:var(--primary);font-weight:600;}
+
+/* 问题卡片 */
+.question-card{
+  background:var(--card);border-radius:var(--radius);padding:18px 16px;
+  box-shadow:var(--shadow);animation:slideIn .3s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.question-card .q-tag{
+  display:inline-block;font-size:11px;color:var(--primary);
+  background:var(--primary-light);padding:3px 10px;border-radius:10px;margin-bottom:10px;
+}
+.question-card .q-text{font-size:16px;font-weight:600;color:var(--text);line-height:1.6;margin-bottom:18px;}
+.answer-list{display:flex;flex-direction:column;gap:10px;}
+.answer-btn{
+  padding:15px 14px;border:1.5px solid var(--border);border-radius:10px;
+  background:#fff;font-size:15px;color:var(--text);cursor:pointer;
+  text-align:left;transition:all .18s;display:flex;align-items:center;gap:10px;
+}
+.answer-btn:active{border-color:var(--primary);background:var(--primary-light);}
+.answer-btn .dot{
+  width:18px;height:18px;border-radius:50%;border:2px solid #d9d9d9;
+  flex-shrink:0;transition:all .18s;
+}
+.answer-btn:active .dot{border-color:var(--primary);background:var(--primary);}
+
+/* 历史路径 */
+.history-path{
+  background:var(--card);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);
+}
+.history-path .ht-title{font-size:12px;color:var(--text-3);margin-bottom:8px;}
+.history-path .ht-item{
+  display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed var(--border);
+  font-size:13px;
+}
+.history-path .ht-item:last-child{border-bottom:none;}
+.history-path .ht-item .q{color:var(--text-2);flex:1;}
+.history-path .ht-item .a{color:var(--primary-dark);font-weight:500;max-width:40%;text-align:right;}
+
+/* 底部操作 */
+.flow-actions{
+  display:flex;gap:10px;margin-top:6px;
+}
+.btn{
+  flex:1;padding:13px;border:none;border-radius:10px;font-size:15px;
+  font-weight:500;cursor:pointer;transition:all .15s;
+}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-primary:active{background:var(--primary-dark);}
+.btn-secondary{background:#fff;color:var(--text-2);border:1.5px solid var(--border);}
+.btn-secondary:active{background:#f5f5f5;}
+.btn-ghost{background:transparent;color:var(--primary);border:1.5px solid var(--primary);}
+.btn-ghost:active{background:var(--primary-light);}
+
+/* 结论页 */
+.result-container{animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0;transform:scale(0.98);}to{opacity:1;transform:scale(1);}}
+.result-card{
+  border-radius:16px;padding:28px 20px;text-align:center;
+  box-shadow:var(--shadow);margin-bottom:14px;
+}
+.result-card.pass{background:linear-gradient(135deg,#f6ffed,#d9f7be);border:1px solid #b7eb8f;}
+.result-card.fail{background:linear-gradient(135deg,#fff2f0,#ffccc7);border:1px solid #ffa39e;}
+.result-card .ricon{font-size:54px;margin-bottom:10px;}
+.result-card .rtitle{font-size:22px;font-weight:700;margin-bottom:6px;}
+.result-card.pass .rtitle{color:var(--success);}
+.result-card.fail .rtitle{color:var(--danger);}
+.result-card .rdesc{font-size:13px;color:var(--text-2);}
+.result-card .disease-label{
+  display:inline-block;margin-top:12px;font-size:12px;color:var(--text-3);
+  background:rgba(255,255,255,0.6);padding:4px 12px;border-radius:10px;
+}
+
+/* 除外责任条款 */
+.exclusion-card{
+  background:var(--card);border-radius:12px;padding:16px;box-shadow:var(--shadow);
+  margin-bottom:14px;border-left:4px solid var(--warning);
+}
+.exclusion-card .ex-head{
+  display:flex;align-items:center;gap:8px;margin-bottom:10px;
+}
+.exclusion-card .ex-head .badge{
+  background:#fffbe6;color:#d48806;font-size:11px;font-weight:600;
+  padding:2px 8px;border-radius:8px;border:1px solid #ffe58f;
+}
+.exclusion-card .ex-head .title{font-size:14px;font-weight:600;color:var(--text);}
+.exclusion-card .ex-code{font-size:11px;color:var(--text-3);margin-left:auto;}
+.exclusion-card .ex-content{
+  font-size:13px;color:var(--text-2);line-height:1.7;
+  background:#fffbe6;padding:12px;border-radius:8px;
+}
+.exclusion-card .ex-desc{font-size:12px;color:var(--text-3);margin-top:8px;}
+
+/* 答题路径回溯 */
+.path-card{
+  background:var(--card);border-radius:12px;padding:16px;box-shadow:var(--shadow);
+  margin-bottom:14px;
+}
+.path-card .pc-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.path-card .pc-item{padding:8px 0;border-bottom:1px solid var(--border);}
+.path-card .pc-item:last-child{border-bottom:none;}
+.path-card .pc-q{font-size:13px;color:var(--text-2);}
+.path-card .pc-a{font-size:13px;color:var(--primary-dark);font-weight:500;margin-top:2px;}
+.path-card .pc-a:before{content:"选择：";color:var(--text-3);font-weight:normal;}
+
+/* 底部固定按钮 */
+.bottom-bar{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);
+  padding:12px 16px calc(12px + var(--safe-bottom));
+  box-shadow:0 -2px 12px rgba(0,0,0,0.06);
+  display:none;gap:10px;z-index:90;
+}
+.bottom-bar.show{display:flex;}
+.bottom-bar .btn{flex:1;}
+
+/* 模态弹窗 */
+.modal-mask{
+  position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;
+  display:none;align-items:flex-end;justify-content:center;
+}
+.modal-mask.show{display:flex;animation:fadeIn .2s;}
+.modal{
+  background:#fff;width:100%;max-width:680px;border-radius:16px 16px 0 0;
+  padding:20px 18px calc(20px + var(--safe-bottom));max-height:80vh;overflow-y:auto;
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal .m-title{font-size:17px;font-weight:600;text-align:center;margin-bottom:16px;}
+.modal .m-close{
+  position:absolute;top:14px;right:16px;font-size:22px;color:var(--text-3);
+  background:none;border:none;cursor:pointer;line-height:1;
+}
+.info-section{margin-bottom:18px;}
+.info-section h3{font-size:14px;color:var(--primary);margin-bottom:8px;}
+.info-section p{font-size:13px;color:var(--text-2);margin-bottom:6px;}
+.info-section ul{padding-left:18px;font-size:13px;color:var(--text-2);}
+.info-section li{margin-bottom:4px;}
+
+/* 关于页 */
+.about-page{background:var(--card);border-radius:12px;padding:18px;box-shadow:var(--shadow);}
+.about-page h3{font-size:16px;color:var(--text);margin-bottom:10px;}
+.about-page p{font-size:13px;color:var(--text-2);margin-bottom:8px;line-height:1.7;}
+.about-page .warn{
+  background:#fffbe6;border:1px solid #ffe58f;border-radius:8px;
+  padding:10px 12px;font-size:12px;color:#d48806;margin-top:12px;line-height:1.7;
+}
+.about-page .stats-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0;
+}
+.about-page .stats-grid .s{text-align:center;background:var(--bg);border-radius:8px;padding:10px;}
+.about-page .stats-grid .s .n{font-size:18px;font-weight:700;color:var(--primary);}
+.about-page .stats-grid .s .l{font-size:11px;color:var(--text-3);margin-top:2px;}
+
+/* 模块分布 */
+.module-stats{margin-top:14px;}
+.module-stats .ms-row{
+  display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);
+  font-size:12px;
+}
+.module-stats .ms-row:last-child{border-bottom:none;}
+.module-stats .ms-name{flex:1;color:var(--text-2);}
+.module-stats .ms-bar{width:80px;height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden;}
+.module-stats .ms-bar .f{height:100%;background:var(--primary);border-radius:3px;}
+.module-stats .ms-num{width:24px;text-align:right;color:var(--text-3);font-size:11px;}
+
+.hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <div>
+    <div class="title"><span class="logo">🛡️</span><span id="appTitle">人人安康智能核保</span></div>
+    <div class="subtitle">智能核保问卷辅助决策工具</div>
+  </div>
+  <div class="actions">
+    <button class="icon-btn" onclick="showAbout()" title="说明">ⓘ</button>
+    <button class="icon-btn" onclick="goHome()" title="首页">⌂</button>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- 首页 -->
+  <div id="homeView">
+    <div class="home-hero">
+      <h2>欢迎使用智能核保辅助工具</h2>
+      <p>本工具基于《WBK人人安康智能核保问卷（定稿）》制作，可根据被保险人的健康状况，逐项回答问卷问题后给出核保初步结论（核保通过 / 无法投保），并通过"除外责任"提示。</p>
+      <div class="home-stats">
+        <div class="stat"><div class="num" id="stMod">0</div><div class="lbl">病种模块</div></div>
+        <div class="stat"><div class="num" id="stDis">0</div><div class="lbl">疾病条目</div></div>
+        <div class="stat"><div class="num" id="stQ">0</div><div class="lbl">核保问题</div></div>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <span class="ico">🔍</span>
+      <input type="text" id="searchInput" placeholder="搜索疾病名称，如：高血压、甲状腺结节、胃炎…" autocomplete="off">
+    </div>
+
+    <div id="moduleListView" class="module-list"></div>
+    <div id="searchResultView" class="search-results hidden"></div>
+  </div>
+
+  <!-- 问答流程页 -->
+  <div id="flowView" class="hidden">
+    <div class="flow-container">
+      <div class="breadcrumb" id="breadcrumb"></div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="fill" id="progFill" style="width:0%"></div></div>
+        <div class="progress-info">
+          <span>核保问题进度</span>
+          <span class="step" id="progStep">第 1 步</span>
+        </div>
+      </div>
+      <div id="questionArea"></div>
+      <div class="history-path hidden" id="historyPath">
+        <div class="ht-title">已答问题</div>
+        <div id="historyList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结论页 -->
+  <div id="resultView" class="hidden result-container">
+    <div id="resultCard" class="result-card">
+      <div class="ricon" id="rIcon">✓</div>
+      <div class="rtitle" id="rTitle">核保通过</div>
+      <div class="rdesc" id="rDesc"></div>
+      <div class="disease-label" id="rDisease"></div>
+    </div>
+    <div id="exclusionArea"></div>
+    <div class="path-card">
+      <div class="pc-title">📋 答题路径回溯</div>
+      <div id="pathList"></div>
+    </div>
+  </div>
+
+  <!-- 关于页 -->
+  <div id="aboutView" class="hidden about-page">
+    <h3>📌 关于本工具</h3>
+    <p>本工具基于<strong>《WBK人人安康智能核保问卷（定稿）》</strong>电子表格制作，将该问卷中的病种、问题、答案选项与核保结论结构化后，提供便捷的交互式问答体验。</p>
+    <div class="stats-grid">
+      <div class="s"><div class="n" id="abMod">0</div><div class="l">病种模块</div></div>
+      <div class="s"><div class="n" id="abDis">0</div><div class="l">疾病条目</div></div>
+      <div class="s"><div class="n" id="abQ">0</div><div class="l">核保问题</div></div>
+    </div>
+
+    <h3>📖 使用说明</h3>
+    <ul>
+      <li>在首页通过<strong>搜索框</strong>或<strong>病种模块列表</strong>找到被保险人对应的疾病。</li>
+      <li>点击进入后，按问卷顺序逐题作答，每题选择最符合被保险人情况的答案。</li>
+      <li>回答完毕后，系统将给出核保初步结论：<strong>核保通过</strong>或<strong>无法投保</strong>。</li>
+      <li>结论为"核保通过"时，如伴随<strong>除外责任</strong>，将在结论下方详细列明。</li>
+      <li>可随时通过面包屑导航或底部按钮返回上一步、重新开始。</li>
+    </ul>
+
+    <h3>📊 数据统计</h3>
+    <div class="module-stats" id="moduleStats"></div>
+
+    <h3>⚠️ 重要提示</h3>
+    <div class="warn">
+      本工具仅作为核保问卷的<strong>辅助参考</strong>，所给结论依据问卷规则自动生成，不构成正式承保承诺。最终核保结论以保险公司正式核保意见为准。如对问卷选项理解有疑问，请咨询专业核保人员。
+    </div>
+
+    <h3>📲 安装到桌面（安卓）</h3>
+    <ul>
+      <li>使用 Chrome 浏览器打开本页面。</li>
+      <li>点击浏览器菜单（右上角 ⋮），选择"<strong>添加到主屏幕</strong>"。</li>
+      <li>确认后，桌面将出现"人人安康智能核保"图标，点击即可像App一样全屏启动，支持离线使用。</li>
+    </ul>
+
+    <div style="margin-top:18px;text-align:center;">
+      <button class="btn btn-ghost" style="max-width:200px;margin:0 auto;" onclick="goHome()">返回首页</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- 底部操作栏 -->
+<div class="bottom-bar" id="bottomBar">
+  <button class="btn btn-secondary" id="btnPrev" onclick="prevStep()">上一步</button>
+  <button class="btn btn-primary" id="btnRestart" onclick="restartCurrent()" style="display:none">重新开始</button>
+  <button class="btn btn-primary" id="btnBackHome" onclick="goHome()" style="display:none">返回首页</button>
+</div>
+
+<!-- 关于弹窗（首页用） -->
+<div class="modal-mask" id="aboutModal" onclick="if(event.target===this)closeAbout()">
+  <div class="modal" style="position:relative;">
+    <button class="m-close" onclick="closeAbout()">×</button>
+    <div class="m-title">ℹ️ 工具说明</div>
+    <div class="info-section">
+      <h3>📌 关于</h3>
+      <p>本工具基于《WBK人人安康智能核保问卷（定稿）》制作，将核保问卷中的选项结构化为交互式问答，自动给出核保初步结论。</p>
+    </div>
+    <div class="info-section">
+      <h3>📖 使用方法</h3>
+      <ul>
+        <li>搜索或浏览找到对应疾病</li>
+        <li>逐题作答，选择最符合的选项</li>
+        <li>系统自动给出"核保通过/无法投保"结论</li>
+        <li>"核保通过"可能伴随除外责任条款</li>
+      </ul>
+    </div>
+    <div class="info-section">
+      <h3>⚠️ 免责</h3>
+      <p>本工具结论为问卷规则自动生成，仅供辅助参考，最终以保险公司正式核保意见为准。</p>
+    </div>
+    <div class="info-section">
+      <h3>📲 添加到桌面</h3>
+      <p>安卓 Chrome 浏览器菜单 → "添加到主屏幕"，即可像App一样使用并支持离线。</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ 数据区 ============
+// 决策树数据，由 Excel 解析生成（内联降级版，file:// 也可用）
+
+window.__QUESTIONS_DATA__ = {"modules":[{"name":"三高、超重或肥胖","diseases":[{"name":"高血糖","ask":"是","questions":[{"qid":"Q1","text":"是否已明确诊断为糖尿病？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否伴有高血压或肥胖(BMI≥30)？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否为短时间、一次性的高血糖，且目前空腹血糖及糖化血红蛋白正常？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000751","content":"被保险人因血糖异常、糖尿病及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对血糖异常与糖尿病及其并发症和后遗症引起的治疗除外"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"高血脂","ask":"是","questions":[{"qid":"Q1","text":"是否伴有肥胖(BMI≥30)，或有高血压、糖尿病、冠心病、中风病史？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"最近一年内血脂检查结果（多次检查以平均值为准）","answers":[{"text":"总胆固醇<6.5mmol/l，且甘油三脂<4.5mmol/l","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"总胆固醇或甘油三脂>8.0mmol/l","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"其他情况（包括未检查）","conclusion":"核保通过","exclusion":{"code":"000752","content":"被保险人因高血脂及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对高血脂及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"高血压","ask":"是","questions":[{"qid":"Q1","text":"是否诊断为继发性高血压（病因明确且为如后之一或其它引起高血压的疾病：急慢性肾小球肾炎、慢性肾盂肾炎、糖尿病性肾病、多囊肾、肾动脉狭窄、嗜铬细胞瘤、原发性醛固酮增多症、肾上腺皮质醇增多症)？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否为2级及2级以上高血压(收缩压≥160mmHg，或舒张压≥100mmHg）？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否伴有心/脑/肾疾病（包括视网膜病变、肾功能异常、蛋白尿、脑血管疾病、糖尿病、高脂/高胆固醇血症、心室肥厚、心肌缺血、心房颤动或心律失常）？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000753","content":"被保险人因心脑血管系统疾病及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对心脑血管系统疾病及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"尿酸升高/痛风","ask":"是","questions":[{"qid":"Q1","text":"是否继发于其他疾病？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否完全符合以下所有条件：（1）无并发症及合并症（如高血压、糖尿病、肾脏疾病）；（2）近1年内发作次数不超过一次且仅为单个关节发作；（3）没有关节炎和关节畸形。","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000754","content":"被保险人因痛风（高尿酸血症）支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对痛风（高尿酸血症）的治疗，引起的保险责任不承担赔付责任"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"妊娠期糖尿病","ask":"是","questions":[{"qid":"Q1","text":"是否在妊娠时（孕期）首次发现高血糖、糖耐量减低或糖尿病，并已排除妊娠合并糖尿病？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"分娩后血糖水平是否已恢复正常（未服用药物情况下）超过6个月，且未再出现血糖、血尿异常？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"妊娠期高血压","ask":"是","questions":[{"qid":"Q1","text":"是否曾被诊断先兆子痫、子痫、重度子痫、HELLP综合征？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否在妊娠时（孕期）首次发现高血压（血压≥140/90mmHg），并于产后12周内恢复正常（未服药情况下），无并发症、后遗症？","answers":[{"text":"是","conclusion":"Q3","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否已痊愈超过1年，无需治疗，且血压、尿常规检查无异常？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"超重/肥胖","ask":"是","questions":[{"qid":"Q1","text":"目前BMI是否≥30？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否伴有以下任意一项：血脂升高、脂肪肝、肝酶升高、血糖升高、血压升高、痛风或血尿酸升高、心电图异常、呼吸暂停综合征、脑血管疾病？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"其他","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}}]},{"name":"心血管系统疾病","diseases":[{"name":"心肌炎","ask":"是","questions":[{"qid":"Q1","text":"是否正在接受检查、治疗？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"心肌炎是否已经痊愈超过1年，无早搏等心律失常，心脏彩超、心肌酶和心电图检查均无异常，无后遗心肌疾病、无心功能异常？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000755","content":"被保险人因心肌炎、心律失常及其并发症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对心肌炎、心律失常及其并发症引起的保险责任不承担赔付责任。"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"心房扑动、心室扑动、心房颤动（房颤、心房纤颤）、心室颤动（室颤、心室纤颤）","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"st段或T波异常、窦性停搏、窦房结传导阻滞、病态窦房结综合征、冠心病、心绞痛","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"心肌梗塞、心肌缺血、心功能不全、心脏X综合征、风湿性心脏病、心脏瓣膜病、克山病、心内膜炎、心肌病","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"心脏扩大、心脏手术（含介入术）、心力衰竭、高血压性心脏病、肺源性心脏病、肺动脉高压、动脉粥样硬化、动脉斑块、静脉血栓","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"白塞氏病、主动脉狭窄、主动脉瘤、主动脉夹层、心脏起搏器植入术、先天性心脏病","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"心包疾病（心包炎/缩窄性心包炎/心包积液/心包填塞）","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"室性早搏、室性期前收缩","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"房性早搏、房性期前收缩","ask":"是","questions":[{"qid":"Q1","text":"是否符合以下所有条件：（1）无心慌、胸闷、气短、呼吸困难等症状；（2）近一年内行心电图、24小时心电监测未被医师建议常规随访以外的任何相关检查或治疗；（3）超声心动图正常。","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"窦性心动过速","ask":"是","questions":[{"qid":"Q1","text":"是否偶然发现，无心脏疾病或其他相关疾病的病史，且心率<110次/分？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000756","content":"被保险人因心律失常支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对心律失常引起的保险责任不承担赔付责任"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"窦性心动过缓","ask":"是","questions":[{"qid":"Q1","text":"是否无症状，仅体检时发现，心率50-59次/分？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否已行全面检查，不伴有其他心电图异常，不存在其他心律失常或任何心脏疾病；排除病窦综合征、冠状动脉疾病、甲状腺功能减退；非服用药物导致？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"房性心动过速、室上性心动过速","ask":"是","questions":[{"qid":"Q1","text":"是否已行射频消融术，且手术均今已经超过6个月，无复发？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000756","content":"被保险人因心律失常支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对心律失常及相关治疗不承担责任"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"预激综合征","ask":"是","questions":[{"qid":"Q1","text":"是否已行心脏旁路切断术或射频消融治疗超过1年？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否1年内未复发，且不存在阵发性房速、室速、心房纤颤，不伴有其他任何心脏疾病？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000756","content":"被保险人因心律失常支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对心律失常引起的保险责任不承担赔付责任"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"房室传导阻滞","ask":"是","questions":[{"qid":"Q1","text":"是否符合以下所有条件：（1）无心慌、胸闷、气短、疲劳和头晕/晕厥等症状；（2）近一年内行心电图、24小时心电监测未被医师建议常规随访以外的任何相关检查或治疗；（3）超声心动图正常；（4）心脏专科医师确认不需要植入起搏器。","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000756","content":"被保险人因心律失常支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对心律失常及相关治疗不承担责任"}]}],"direct_result":null},{"name":"其他","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}}]},{"name":"消化系统疾病（食管、胃肠道、肛周）","diseases":[{"name":"胃炎、胃窦炎、十二指肠炎","ask":"是","questions":[{"qid":"Q1","text":"是否饮酒导致？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否诊断为“自身免疫性胃炎”、“萎缩性胃炎”或“卓艾综合征”？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否伴有贫血（巨幼红细胞性贫血、维生素B12缺乏症）？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000757","content":"被保险人因胃炎、胃窦炎、十二指肠炎、上消化道溃疡及其并发症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对胃炎、胃窦炎、十二指肠炎、上消化道溃疡及其并发症引起的保险责任不承担赔付责任"}]}],"direct_result":null},{"name":"胃肠炎","ask":"是","questions":[{"qid":"Q1","text":"医生诊断是“急性胃肠炎”(急性且单次发作)？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"医生诊断是“炎症性肠病”（如溃疡性结肠炎、克罗恩病）、“缺血性肠病”，或伴发胃肠道溃疡、出血、梗阻，或被医生建议做胃/肠镜检查？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000758","content":"被保险人因胃肠炎及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对胃肠炎及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"慢性结肠炎、慢性直肠炎、溃疡性结肠炎","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"克罗恩病（节段性肠炎、克隆病）","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"肠梗阻、肠套叠","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"胃溃疡或十二指肠溃疡","ask":"是","questions":[{"qid":"Q1","text":"疾病发作时是否伴有并发症（出血、狭窄、穿孔）或需要手术？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否痊愈已超过2年？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"胃息肉","ask":"是","questions":[{"qid":"Q1","text":"是否已行病理活检，明确为增生性息肉或炎性息肉、不存在非典型增生（异型增生）？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否伴有萎缩性胃炎？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否合并肠息肉？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000759","content":"被保险人因胃部疾病支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对胃部疾病引起的保险责任不承担赔付责任。"}]}],"direct_result":null},{"name":"肠息肉或隆起性病变","ask":"是","questions":[{"qid":"Q1","text":"是否已手术治疗？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否病理结果为良性（增生性或炎性息肉）？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000760","content":"被保险人因肠道息肉及肿瘤支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对肠道息肉及肿瘤的治疗，不承担赔付责任"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"胃憩室、肠憩室","ask":"是","questions":[{"qid":"Q1","text":"是否已经手术根治已痊愈满1年，术后无复发？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否有消化道溃疡、出血、穿孔、梗阻，或并发脓肿、腹膜炎、瘘管，或消化道恶性肿瘤、可疑癌变、异型增生/非典型增生？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000761","content":"被保险人因消化道憩室及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对消化道憩室及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"食管憩室","ask":"是","questions":[{"qid":"Q1","text":"是否已经手术根治已痊愈满1年，术后无复发？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否出现消化道出血、食管狭窄、巴雷特食管、食管恶性肿瘤（含原位癌），或其他食管病变（肠上皮化生、异型增生/非典型增生），疝嵌顿、心肺压迫？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000762","content":"被保险人因食管疾病及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对食管疾病及其并发症和后遗症引起的治疗除外。"}]}],"direct_result":null},{"name":"食管静脉曲张","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"腹部疝（腹股沟疝、脐疝、股疝、腹壁切口疝、创伤性腹部疝）","ask":"是","questions":[{"qid":"Q1","text":"是否已经手术治愈、且手术距今超过2年，术后无任何并发症及复发？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否曾被诊断膈疝、食管裂孔疝，或切口疝发生于腹腔间隙？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000763","content":"被保险人因疝气及其并发症（包括疝气嵌顿、绞窄所致感染、坏死、穿孔）支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对疝气及其并发症（包括疝气嵌顿、绞窄所致感染、坏死、穿孔）引起的保险责任不承担赔付责任"}]}],"direct_result":null},{"name":"阑尾炎","ask":"是","questions":[{"qid":"Q1","text":"是否已经手术治疗，痊愈超过6个月？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000764","content":"被保险人因阑尾炎及其并发症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对阑尾炎及其并发症引起的保险责任不承担赔付责任。"}]},{"qid":"Q2","text":"是否无术后并发症（腹腔内出血、腹腔或盆腔脓肿、肠粘连或粘连性肠梗阻）?","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"痔疮","ask":"是","questions":[{"qid":"Q1","text":"是否伴有并发症（包括直肠肛管周围脓肿、肛瘘、肛裂、肛管狭窄、肛门失禁）？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000765","content":"被保险人因痔、肛周疾病支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对痔、肛周疾病引起的保险责任不承担赔付责任"},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000766","content":"被保险人因痔疮支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对痔疮引起的保险责任不承担赔付责任"}]}],"direct_result":null},{"name":"肛裂、肛瘘、肛门脓肿","ask":"是","questions":[{"qid":"Q1","text":"是否合并炎症性肠病（溃疡性结肠炎、克罗恩病）， 憩室炎, 结核, 肿瘤？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否已经手术、且手术后痊愈超过1年，无复发、无任何并发症？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000767","content":"被保险人因直肠肛管周围脓肿、肛瘘、肛裂支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对直肠肛管周围脓肿、肛瘘、肛裂引起的保险责任不承担赔付责任。"}]}],"direct_result":null},{"name":"其他","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}}]},{"name":"循环系统疾病（肝、胆、胰、脾）","diseases":[{"name":"脂肪肝","ask":"是","questions":[{"qid":"Q1","text":"是否满足以下情形之一：（1）被诊断为重度脂肪肝，或曾有肝功能异常的住院史；（2）当前BMI≥30；（3）嗜酒史，或被诊断为酒精性脂肪肝？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"乙肝病毒携带、乙肝小三阳","ask":"是","questions":[{"qid":"Q1","text":"是否符合以下所有条件：（1）1年内肝功能（ALT、AST）检查结果正常；（2）1年内未发现肝脏影像检查结果异常（检查方式包括超声、CT、MRI或FibroScan，未检查视为未发现）。","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000768","content":"被保险人因肝脏疾病支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对肝脏疾病引起的保险责任不承担赔付责任。"},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否符合以下所有条件：（1）1年内肝功能（ALT、AST）检查结果轻度异常（即不超过正常值上限的1.5倍）；（2）1年内肝脏影像检查结果正常（检查方式包括超声、CT、MRI或FibroScan）。","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000768","content":"被保险人因肝脏疾病支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"乙肝大三阳、慢性活动性肝炎、暴发性肝炎、重症肝炎、丙型肝炎、酒精性肝炎、自身免疫性肝病、自身免疫性胆管炎","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"甲肝、戊肝","ask":"是","questions":[{"qid":"Q1","text":"是否未被诊断重型肝炎、肝衰竭、未合并其他肝炎，无并发症，且已经痊愈6个月以上？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"丁型肝炎","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"肝囊肿","ask":"是","questions":[{"qid":"Q1","text":"是否存在以下任一情况：（1）肝脏形态及功能失常；（2）囊肿超过2个；（3）最大囊肿直径超过5厘米；（4）被诊断多囊肝病或多囊肾病？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000769","content":"被保险人因肝囊肿支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对肝囊肿的治疗及并发症，不承担赔付责任"}]}],"direct_result":null},{"name":"肝血管瘤","ask":"是","questions":[{"qid":"Q1","text":"是否已手术切除？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否最大直径≥5cm或被医生建议治疗？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000770","content":"被保险人因肝血管瘤及其并发症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对肝血管瘤及其并发症引起的保险责任不承担赔付责任"}]}],"direct_result":null},{"name":"肝硬化、多囊肝、肝（或）脾肿大","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"胆囊息肉","ask":"是","questions":[{"qid":"Q1","text":"是否已手术切除胆囊？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"术后病理诊断结果为良性，且已痊愈达6个月以上？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"息肉是否大于1cm，或近半年复查B超息肉有增大？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000771","content":"被保险人因胆囊疾病及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对胆囊疾病及其并发症和后遗症引起的治疗除外。"}]}],"direct_result":null},{"name":"胆囊炎（非结石性）","ask":"是","questions":[{"qid":"Q1","text":"是否伴有肝功能异常、胰腺炎、腹膜炎、反复黄疸或无痛性黄疸、胆管硬化、胆汁性肝硬化等并发症？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否已进行胆囊切除术治愈，无任何并发症？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否单次发病，且末次发病距今超过1年？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000772","content":"被保险人因胆系感染，胆源性肝脏损害、胆源性胰腺炎、胆汁性肝硬化支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对胆系感染，胆源性肝脏损害、胆源性胰腺炎、胆汁性肝硬化引起的保险责任不承担赔付责任"},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000773","content":"被保险人因胆系感染，胆源性肝脏损害、胆源性胰腺炎、胆汁性肝硬化、胆囊疾病支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对胆系感染，胆源性肝脏损害、胆源性胰腺炎、胆汁性肝硬化、胆囊疾病引起的保险责任不承担赔付责任"}]}],"direct_result":null},{"name":"胆石症（胆管结石、胆囊结石、胆囊胆固醇结晶）","ask":"是","questions":[{"qid":"Q1","text":"是否并发胰腺疾病、或伴有肝脏损害（肝功能异常）、反复黄疸或无痛性黄疸、胆汁性肝硬化？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否已行手术切除胆囊，且无并发症，无需后续治疗？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"目前是否无任何症状、或末次发病距今超过2年，且不伴有胰腺炎或肝损害？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000774","content":"被保险人因胆石症及其并发症（胆系感染，胆源性肝脏损害、胆源性胰腺炎、胆汁性肝硬化）、胆囊疾病支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对胆石症及其并发症（胆系感染，胆源性肝脏损害、胆源性胰腺炎、胆汁性肝硬化）、胆囊疾病引起的保险责任不承担赔付责任。"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"胰腺炎","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"胰腺囊肿","ask":"是","questions":[{"qid":"Q1","text":"是否已行胰十二指肠切除术或全胰切除术？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否被诊断炎性囊肿或假性囊肿，且已行囊肿切除术超过2年？","answers":[{"text":"是","conclusion":"Q3","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"术后是否存在胰管阻塞、胰腺炎、胰瘘、血清淀粉酶升高、黄疸、腹水、胸水、腹腔脓肿等症状？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000775","content":"被保险人因胰腺疾病及其并发症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对胰腺疾病及其并发症引起的保险责任不承担赔付责任。"}]}],"direct_result":null},{"name":"其他","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}}]},{"name":"呼吸系统疾病","diseases":[{"name":"哮喘","ask":"是","questions":[{"qid":"Q1","text":"年龄是否已满3周岁（含3周岁）？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否满足以下所有条件：（1）每月发作次数不超过2次；（2）有半年内肺功能检查，并且结果正常；（3）不吸烟。","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000776","content":"被保险人因哮喘、支气管炎、肺炎、慢性阻塞性肺疾病支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"除外哮喘、支气管炎、肺炎、慢性阻塞性肺疾病引起的治疗"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"结核病","ask":"是","questions":[{"qid":"Q1","text":"是否存在以下任一情况：（1）尚在治疗中或治愈至今未满1年；（2）结核病复发；（3）曾有以下诊断之一：粟粒性肺结核、结核性脑膜炎、结核性胸膜炎、淋巴结核、心包结核、肾结核、输尿管结核、胃肠道结核；（4）胸片或CT检查存在活动病灶或纤维灶？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000777","content":"被保险人因结核病及其并发症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对结核病及其并发症的治疗，不承担赔付责任"}]}],"direct_result":null},{"name":"肺炎","ask":"是","questions":[{"qid":"Q1","text":"是否曾被医生诊断为慢性支气管炎、肺气肿、慢性阻塞性肺病或肺癌？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否存在以下情形中的任何一项：（1）已经确诊感染新型冠状病毒或疑似新型冠状病毒；（2）因有与新型冠状病毒肺炎病人接触史，尚在医学隔离或医学观察中；（3）在最近3年中，因气管炎、支气管炎，或肺炎住院是否超过2次？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000778","content":"被保险人因肺炎、气管炎、支气管炎支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对肺炎、气管炎、支气管炎除外"},{"text":"否","conclusion":"核保通过","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"气胸","ask":"是","questions":[{"qid":"Q1","text":"是否伴有慢性支气管炎、肺部感染、尘肺、哮喘、肺间质纤维化、肺大泡、肺气肿等疾病？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000779","content":"被保险人因气胸及其并发症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对气胸及其并发症引起的保险责任不承担赔付责任。"}]}],"direct_result":null},{"name":"急性支气管炎","ask":"是","questions":[{"qid":"Q1","text":"是否每年发病≥2次，或单次发病持续3个月或以上，或被诊断慢性支气管炎？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否满足以下所有条件：（1）无哮喘、气胸等并发疾病；（2）已治愈超过6个月；（3）半年内查胸片及肺功能正常。","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"慢性支气管炎","ask":"是","questions":[{"qid":"Q1","text":"是否未被诊断慢性阻塞性肺疾病？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否合并哮喘或结核？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否不吸烟，且半年内肺功能检查无异常，目前年龄小于50岁？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000780","content":"被保险人因呼吸道及肺部疾病支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对呼吸道及肺部疾病引起的保险责任不承担赔付责任。"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"支气管扩张、肺气肿、慢性阻塞性肺病、间质性肺病、肺纤维化、尘肺、矽肺、石棉肺、肺栓塞、肺寄生虫病、结节病","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"肺部结节/肿块/阴影/磨玻璃影","ask":"是","questions":[{"qid":"Q1","text":"是否已手术治疗？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"有全部病灶的病理结果，均为良性，未见不典型增生，且已结束治疗满六个月（除活检病理外，其他检查如CT、PET等，不作为确诊依据）？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"曾有肺部结节/磨玻璃影，但最近至少复查CT两次，均未见任何结节或肿块或磨玻璃影？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"胸膜炎","ask":"是","questions":[{"qid":"Q1","text":"最近半年内胸部X线检查是否显示仍有胸膜渗液征象，需进行监测，或治疗仍未结束（例如抗生素、可的松治疗、手术等）？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"引起胸膜炎的病因是否为癌症（如肺癌）、系统性红斑狼疮或诊断病因不明？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"痊愈至今是否已超过半年？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000781","content":"被保险人因胸膜炎及其原发病、并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对胸膜炎及其原发病、并发症和后遗症引起的治疗除外。"}]}],"direct_result":null},{"name":"胸腔积液","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"脓胸","ask":"是","questions":[{"qid":"Q1","text":"是否为慢性脓胸？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否已治愈，且治愈距今超过6个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000782","content":"被保险人因肺部感染支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对肺部感染不承担赔付责任"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"其他","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}}]},{"name":"乳腺、甲状腺疾病","diseases":[{"name":"乳腺炎、乳腺脓肿","ask":"是","questions":[{"qid":"Q1","text":"是否哺乳期急性发作，经治疗后痊愈满6个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000783","content":"被保险人因乳腺炎、乳腺脓肿及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对乳腺炎、乳腺脓肿及其并发症和后遗症引起的治疗除外。"}]}],"direct_result":null},{"name":"乳腺结节、乳腺增生伴结节","ask":"是","questions":[{"qid":"Q1","text":"是否已经手术，投保前半年内检查无复发？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否病理诊断明确为良性，无异型细胞或不典型增生，且术后痊愈一年以上？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000784","content":"被保险人因乳腺疾病支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对乳腺疾病引起的保险责任不承担赔付责任。"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"半年内是否有行乳腺肿瘤影像检查（钼靶X线、彩色超声），并明确BI-RADS分级？","answers":[{"text":"是","conclusion":"Q4","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q4","text":"最高BI-RADS分级的结果是否为1-2级（含）（未有0级、3级、4级、5级或6级的描述），且不伴有淋巴结肿大？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000784","content":"被保险人因乳腺疾病支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对乳腺疾病引起的保险责任不承担赔付责任。"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"乳腺小叶增生（无结节）","ask":"是","questions":[{"qid":"Q1","text":"是否诊断为乳腺囊性增生、乳腺囊肿病或乳腺增生III期及以上？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000784","content":"被保险人因乳腺疾病支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对乳腺疾病引起的保险责任不承担赔付责任。"},{"text":"否","conclusion":"核保通过","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"甲状腺结节","ask":"是","questions":[{"qid":"Q1","text":"是否已经手术，投保前半年内检查无复发？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否病理结果明确为良性，且术后痊愈一年以上，投保前半年内检查甲状腺功能无异常？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000785","content":"被保险人因甲状腺疾病及其并发症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对甲状腺疾病及其并发症引起的保险责任不承担赔付责任。"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否伴有甲状腺功能(T3/T4/FT3/FT4/TSH任意一项)异常或需要服药治疗？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q4","exclusion":null,"exclusion_desc":null}]},{"qid":"Q4","text":"是否无淋巴结肿大，符合下列任意一项：（1）已穿刺活检确诊为良性结节；（2） B超TI-RADS评级最高在1-3级（含），且既往甲状腺B超从未有TI-RADS分级0级、4级、5级或6级的描述。","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000786","content":"被保险人因甲状腺疾病支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对甲状腺疾病引起的保险责任不承担赔付责任。"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"甲状腺功能亢进（甲亢）","ask":"是","questions":[{"qid":"Q1","text":"目前（近半年）是否存在一个或多个如下症状：心慌、心律不齐、血压升高、手颤、眼突、复视、眼球运动受限？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"治疗结束且甲状腺功能(T3/T4/FT3/FT4/TSH)正常已有一年以上？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000787","content":"被保险人因甲状腺疾病及相关治疗引起的并发症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对甲状腺疾病及相关治疗引起的并发症，不承担赔付责任"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"甲状腺功能减退（甲减）","ask":"是","questions":[{"qid":"Q1","text":"是否先天性甲减，或继发于甲状腺手术、放射、肿瘤或垂体疾病？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否存在如下任一并发症：高血压、心脏肥大、痴呆、高脂血症、频繁感染、粘液水肿？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否长期服药、密切监测甲状腺功能，1年内甲状腺功能(T3/T4/FT3/FT4/TSH)是否持续正常？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000785","content":"被保险人因甲状腺疾病及其并发症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对甲状腺疾病及其并发症引起的保险责任不承担赔付责任。"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"甲状腺炎","ask":"是","questions":[{"qid":"Q1","text":"是否伴有其他的自身免疫疾病（如红斑狼疮）或内分泌病（Addison's病、糖尿病）？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否手术治疗或被建议手术治疗？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否已完全治愈、未服用糖皮质激素治疗，甲功正常≥6个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000785","content":"被保险人因甲状腺疾病及其并发症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对甲状腺疾病及其并发症引起的保险责任不承担赔付责任。"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"其他","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}}]},{"name":"女性生殖类系统疾病","diseases":[{"name":"子宫肌瘤","ask":"是","questions":[{"qid":"Q1","text":"是否已经手术？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"病理结果是否为良性？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否有近半年超声，肌瘤最大直径不超过5厘米，且边界清晰，无贫血或仅有轻度贫血（血红蛋白大于100g/l或10g/dl）？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000788","content":"被保险人因子宫肌瘤及其并发症（包括子宫肌瘤变性、贫血）支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对子宫肌瘤及其并发症（包括子宫肌瘤变性、贫血）不承担赔付责任"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"子宫内膜异位症、卵巢巧克力囊肿","ask":"否","questions":[],"direct_result":{"conclusion":"核保通过","exclusion":{"code":"000789","content":"被保险人因子宫内膜异位症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对子宫内膜异位症引起的保险责任不承担赔付责任"}},{"name":"子宫腺肌症","ask":"否","questions":[],"direct_result":{"conclusion":"核保通过","exclusion":{"code":"000790","content":"被保险人因子宫内膜异位症、子宫腺肌病支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对子宫内膜异位症、子宫腺肌病引起的保险责任不承担赔付责任。"}},{"name":"宫颈炎","ask":"是","questions":[{"qid":"Q1","text":"是否曾被诊断为重度宫颈糜烂、宫颈上皮内瘤变（CIN）或人乳头状瘤病毒（HPV）检测阳性？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否被医生建议进一步检查、手术，或住院治疗（不包括经治疗后已痊愈满6个月）？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000791","content":"被保险人因宫颈疾病及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对宫颈疾病及其并发症和后遗症引起的治疗除外"},{"text":"否","conclusion":"核保通过","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"卵巢囊肿","ask":"是","questions":[{"qid":"Q1","text":"是否已经手术切除？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000792","content":"被保险人因卵巢疾病及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对卵巢疾病及其并发症和后遗症引起的治疗除外"}]},{"qid":"Q2","text":"术后诊断结果是否为良性且痊愈至今已超过1年？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"宫颈息肉","ask":"是","questions":[{"qid":"Q1","text":"是否满足以下所有条件：（1）已手术切除息肉；（2）术后病理诊断结果为良性；（3）手术治愈1年以上，且术后检查无异常或复发。","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"子宫内膜息肉","ask":"是","questions":[{"qid":"Q1","text":"是否满足以下所有条件：（1）已手术完整切除息肉；（2）病理检查结果是否为良性，且术后无复发。","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"附件炎、盆腔炎、卵巢炎、输卵管炎","ask":"是","questions":[{"qid":"Q1","text":"是否慢性炎，或至今发病次数≥2次？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000793","content":"被保险人因附件炎、盆腔炎、卵巢炎、输卵管炎支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对附件炎、盆腔炎、卵巢炎、输卵管炎引起的保险责任不承担赔付责任。"},{"text":"否","conclusion":"核保通过","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"子宫脱垂、阴道壁脱垂","ask":"否","questions":[],"direct_result":{"conclusion":"核保通过","exclusion":{"code":"000794","content":"被保险人因子宫脱垂、阴道壁脱垂及其原发病、并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对子宫脱垂、阴道壁脱垂及其原发病、并发症和后遗症引起的治疗除外。"}},{"name":"葡萄胎","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"宫外孕（异位妊娠）","ask":"是","questions":[{"qid":"Q1","text":"是否同时患有慢性盆腔炎、输卵管炎、子宫内膜异位等疾病？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否仅发生过一次宫外孕、无大出血，且目前已治愈≥6个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"其他","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}}]},{"name":"泌尿、生殖系统疾病","diseases":[{"name":"泌尿系统结石（输尿管结石、肾结石、膀胱结石、尿路结石）","ask":"是","questions":[{"qid":"Q1","text":"是否有合并以下任意一项症状：尿蛋白阳性、肾功能异常、高血压、尿路梗阻、尿潴留、双侧肾积水、痛风，或为双侧或多发性尿路结石？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000795","content":"被保险人因泌尿系统结石及其并发症（包括泌尿系感染、肾积水）支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对泌尿系统结石及其并发症（包括泌尿系感染、肾积水）引起的保险责任不承担赔付责任。"}]}],"direct_result":null},{"name":"肾囊肿","ask":"是","questions":[{"qid":"Q1","text":"是否诊断为多囊肾，或双侧肾多发囊肿？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否尿检、血压及肾功能均正常，且无任何症状？","answers":[{"text":"是","conclusion":"Q3","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否单发囊肿直径小于30mm，每年复查无明显增大或增多？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000796","content":"被保险人因肾囊肿支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对肾囊肿引起的保险责任不承担赔付责任。"}]}],"direct_result":null},{"name":"尿路感染","ask":"是","questions":[{"qid":"Q1","text":"至今仅发作一次且病因明确(盂肾、输尿管、膀胱、尿道的急性感染)，且已治愈？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"发病至今已超过6个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000797","content":"被保险人因尿路感染及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对尿路感染及其并发症和后遗症引起的治疗除外"}]},{"qid":"Q3","text":"多次发作(2次及2次以上)，且已治愈？","answers":[{"text":"是","conclusion":"Q4","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q4","text":"治愈至今已超过2年？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000797","content":"被保险人因尿路感染及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对尿路感染及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"肾切除术","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"多囊肾、肾炎、IgA肾病、肾小球疾病、肾病综合征、肾动脉狭窄、肾功能不全、肾衰竭、尿毒症、单肾、肾移植、透析、肾结核、输尿管结核、肾上腺皮质功能减退、库欣综合征、嗜铬细胞瘤、醛固酮增多症","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"不明原因的血尿、蛋白尿、管形尿、浮肿","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"前列腺肥大、前列腺增生","ask":"是","questions":[{"qid":"Q1","text":"是否已经手术治疗，且已治愈？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"手术后至今已超过1年？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000798","content":"被保险人因前列腺肥大/增生及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对前列腺肥大/增生及其并发症和后遗症引起的治疗除外"}]},{"qid":"Q3","text":"PSA（前列腺特异性抗原）结果正常且无并发症（附睾炎、尿道炎、尿潴留、前列腺癌）？","answers":[{"text":"是","conclusion":"Q4","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q4","text":"最近一次发病至今已超过2年？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000798","content":"被保险人因前列腺肥大/增生及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对前列腺肥大/增生及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"精索静脉曲张","ask":"是","questions":[{"qid":"Q1","text":"是否已经手术治疗？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000799","content":"被保险人因精索静脉曲张及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对精索静脉曲张及其并发症和后遗症引起的治疗除外"}]},{"qid":"Q2","text":"手术后至今已超过1年，并且没有再复发？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000799","content":"被保险人因精索静脉曲张及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对精索静脉曲张及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"鞘膜积液","ask":"是","questions":[{"qid":"Q1","text":"是否继发于心衰、腹腔积液、梅毒、结核及肿瘤等全身性疾病？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否已完全治愈≥6个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000800","content":"被保险人因鞘膜积液及其并发症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对鞘膜积液及其并发症引起的保险责任不承担赔付责任"}]}],"direct_result":null},{"name":"其他","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}}]},{"name":"血液、淋巴、结缔组织疾病","diseases":[{"name":"淋巴结炎/肿大","ask":"是","questions":[{"qid":"Q1","text":"是否诊断为淋巴瘤、白血病、系统性红斑狼疮（SLE）、钩端螺旋体病、传染性单核细胞增多症、艾滋病？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"痊愈至今已超过6个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000801","content":"被保险人因淋巴结炎/肿大与相关原发病及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对淋巴结炎/肿大与相关原发病及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"贫血","ask":"是","questions":[{"qid":"Q1","text":"是否诊断为再生障碍性贫血、溶血性贫血（地中海贫血、廉状细胞疾病、自身免疫性溶血、葡萄糖-6-磷酸脱氢酶缺乏症、遗传性球形红细胞增多症、血红蛋白尿）、骨髓增生异常综合征，或其他病因未明的贫血？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否继发于其他疾病（胃切除、萎缩性胃炎、吸收障碍综合症、肾病等），或存在慢性失血？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否仅有轻度贫血（男性Hb>110g/l, 女性Hb>96g/l，或者男性Hb>11g/dl, 女性Hb>9.6g/dl），且纠正满1年无复发，无症状，无后遗症？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"其它血液疾病（如血友病、再生障碍性贫血、骨髓异常增生等、骨髓穿刺、骨髓移植）","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"红斑狼疮，类风湿病","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"胶原性疾病及结缔组织疾病（包括但不限于硬皮病、干燥综合征、皮肌炎、动脉炎","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"其他","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}}]},{"name":"脑部、精神疾病","diseases":[{"name":"中风、脑出血、脑梗塞、脑栓塞、蛛网膜下腔出血","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"脑炎、脑膜炎","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"脑垂体疾病","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"帕金森氏症、阿尔茨海默氏症（老年痴呆）","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"脑动静脉畸形","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"癫痫","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"不明原因头痛","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"精神疾病","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"脑血栓","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"短暂脑缺血","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"多发性硬化","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"肌无力","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"肝豆状核变性","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"脑血管瘤","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"脑内囊肿","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"脑积水","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"脊髓疾病","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"脑垂体疾病","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"下丘脑疾病","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"其他","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}}]},{"name":"眼、耳、口、鼻、咽、喉疾病","diseases":[{"name":"青光眼","ask":"是","questions":[{"qid":"Q1","text":"是否确诊或怀疑为脑部或眼部肿瘤？","answers":[{"text":"是（或不清楚）","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否正在治疗（服用药物或手术至今未超过1年）？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000802","content":"被保险人因青光眼及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对青光眼及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"白内障","ask":"是","questions":[{"qid":"Q1","text":"白内障是否继发于其他疾病（糖尿病、先天疾病），或由于放射治疗或糖皮质激素治疗导致？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否已手术，且目前无视力障碍，无其他并发症，并痊愈超过1年？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000803","content":"被保险人因眼部疾病及视力障碍支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对眼部疾病及视力障碍引起的保险责任不承担赔付责任。"}]}],"direct_result":null},{"name":"近视、远视、散光（屈光不正）","ask":"否","questions":[],"direct_result":{"conclusion":"核保通过","exclusion":null,"exclusion_desc":null}},{"name":"视网膜疾病（视网膜炎、视网膜出血、视网膜脱离）","ask":"是","questions":[{"qid":"Q1","text":"是否治愈已超过1年，且目前不存在视力障碍？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000804","content":"被保险人因视网膜疾病或视力损害支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对视网膜疾病或视力损害的治疗和矫正，不承担赔付责任"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"中耳炎","ask":"是","questions":[{"qid":"Q1","text":"是否被诊断有慢性中耳炎，或是有胆脂瘤，或是曾住院治疗？","answers":[{"text":"是（或不清楚）","conclusion":"核保通过","exclusion":{"code":"000805","content":"被保险人因中耳炎及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对中耳炎及其并发症和后遗症引起的治疗除外"},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否痊愈至今已超过1年，且无听力减退、鼓膜穿孔、耳朵流水或流脓？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否（或不清楚）","conclusion":"核保通过","exclusion":{"code":"000805","content":"被保险人因中耳炎及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对中耳炎及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"牙痛","ask":"是","questions":[{"qid":"Q1","text":"目前是否发病或治疗中，或痊愈至今未满3个月，或牙痛为齿科疾病、牙齿畸正（正畸）所致？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000806","content":"被保险人因牙齿与牙周疾病及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对牙齿与牙周疾病及其并发症和后遗症引起的治疗除外"},{"text":"否","conclusion":"核保通过","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"牙周炎","ask":"是","questions":[{"qid":"Q1","text":"目前是否发病或治疗中，或痊愈至今未满3个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000807","content":"被保险人因牙周炎及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对牙周炎及其并发症和后遗症引起的治疗除外"},{"text":"否","conclusion":"核保通过","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"牙（龈）出血","ask":"是","questions":[{"qid":"Q1","text":"最近1年内是否有过鼻出血，或是皮肤瘀点、瘀斑，或牙（龈）出血为血液系统疾病（血小板减少、白血病、凝血功能障碍等）所致？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"最近6个月内是否有出血超过2次，或是发热？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否曾被医生要求做骨髓穿刺检查或住院治疗？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否（或未就诊）","conclusion":"核保通过","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"腮腺炎","ask":"是","questions":[{"qid":"Q1","text":"是否已经完全治愈满6个月，且不存在生殖系统、胰腺、神经系统、心脏或肾脏等任何并发症？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"鼻炎","ask":"是","questions":[{"qid":"Q1","text":"最近2年内是否曾接受过手术，或曾被诊断为“慢性鼻炎”？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000808","content":"被保险人因鼻炎及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对鼻炎及其并发症和后遗症引起的治疗除外"},{"text":"否","conclusion":"核保通过","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"鼻窦炎","ask":"是","questions":[{"qid":"Q1","text":"最近2年内是否曾接受过手术或住院治疗，或曾被诊断为“慢性鼻窦炎”？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000809","content":"被保险人因鼻窦炎及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对鼻窦炎及其并发症和后遗症引起的治疗除外"},{"text":"否","conclusion":"核保通过","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"鼻息肉","ask":"是","questions":[{"qid":"Q1","text":"是否已行全面检查并排除如下诊断：鼻腔肿瘤、鼻窦肿瘤、颅内肿瘤/肿物、EB病毒感染？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000810","content":"被保险人因鼻炎、鼻息肉、鼻窦炎及其并发症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对鼻炎、鼻息肉、鼻窦炎及其并发症引起的保险责任不承担赔付责任。"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"鼻中隔偏曲","ask":"是","questions":[{"qid":"Q1","text":"是否存在肿物或异物压迫？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否已手术治愈3个月，无并发症或后遗症？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000811","content":"被保险人因鼻中隔偏曲及其并发症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对鼻中隔偏曲及其并发症引起的保险责任不承担赔付责任。"}]}],"direct_result":null},{"name":"扁桃腺炎","ask":"是","questions":[{"qid":"Q1","text":"是否已经手术切除扁桃腺？","answers":[{"text":"是","conclusion":"Q4","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否曾被诊断有慢性扁桃腺炎？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000812","content":"被保险人因扁桃腺炎及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对扁桃腺炎及其并发症和后遗症引起的治疗除外"},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"在最近1年内，是否有发作超过3次，或住过院，或在最近1个月内有发作？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000812","content":"被保险人因扁桃腺炎及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对扁桃腺炎及其并发症和后遗症引起的治疗除外"},{"text":"否","conclusion":"核保通过","exclusion":null,"exclusion_desc":null}]},{"qid":"Q4","text":"术后痊愈至今已超过3个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000813","content":"被保险人因扁桃腺疾病及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对扁桃腺疾病及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"咽（喉）炎","ask":"是","questions":[{"qid":"Q1","text":"是否曾住院治疗？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000814","content":"被保险人因咽（喉）炎及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对咽（喉）炎及其并发症和后遗症引起的治疗除外"},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否曾被诊断为慢性咽(喉)炎，或痊愈至今不足3个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000814","content":"被保险人因咽（喉）炎及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对咽（喉）炎及其并发症和后遗症引起的治疗除外"},{"text":"否","conclusion":"核保通过","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"其他","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}}]},{"name":"运动系统疾病（骨骼、关节、肌肉）","diseases":[{"name":"颈椎病","ask":"是","questions":[{"qid":"Q1","text":"是否为脊髓型颈椎病？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否伴有椎-基底动脉供血不足，或反复眩晕史、肢体麻木、行走无力或瘫痪？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000815","content":"被保险人因颈椎病及其并发症、后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对颈椎病及其并发症、后遗症引起的保险责任不承担赔付责任。"}]}],"direct_result":null},{"name":"腰椎间盘突出症（包括腰椎间盘膨出、腰椎间盘突出）","ask":"是","questions":[{"qid":"Q1","text":"是否正在接受检查、治疗？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否为多次发作的腰椎间盘突出？","answers":[{"text":"是","conclusion":"Q3","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q4","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否已经手术治疗，且至今已超过1年没有再复发？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000816","content":"被保险人因腰椎间盘疾病与腰扭伤及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对腰椎间盘疾病与腰扭伤及其并发症和后遗症引起的治疗除外"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q4","text":"单次发作的腰椎间盘突出，上次发病至今已超过2年？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000816","content":"被保险人因腰椎间盘疾病与腰扭伤及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对腰椎间盘疾病与腰扭伤及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"关节脱位","ask":"是","questions":[{"qid":"Q1","text":"是否正在接受检查、治疗，或脱位部位为脊椎骨间脱位？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"同一关节发生2次或2次以上脱位？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"最近一次关节脱位至今已超过1年，且未遗留功能障碍？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000817","content":"被保险人因关节脱位及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对关节脱位及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"腰肌劳损","ask":"是","questions":[{"qid":"Q1","text":"是否伴有腰椎间盘突出症、脊柱畸形、骨质疏松、骨折？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"发病次数未超过2次，且最近一次发病至今已超过1年？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000818","content":"被保险人因腰肌劳损与腰部损伤及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对腰肌劳损与腰部损伤及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"骨质增生","ask":"是","questions":[{"qid":"Q1","text":"是否伴有肢体麻木或感觉异常、大小便失禁或瘫痪？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否已经手术治疗？","answers":[{"text":"是","conclusion":"Q3","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000819","content":"被保险人因骨质增生及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对骨质增生及其并发症和后遗症引起的治疗除外"}]},{"qid":"Q3","text":"手术后至今已超过1年，并且没有再复发？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000819","content":"被保险人因骨质增生及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对骨质增生及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"关节炎","ask":"是","questions":[{"qid":"Q1","text":"是否曾被诊断为风湿性关节炎、类风湿性关节炎、强直性脊柱炎或痛风性关节炎？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"累及关节的数量不超过2个，没有关节变形或者活动障碍，无需手术治疗？","answers":[{"text":"是","conclusion":"Q3","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"最近一次发病至今已超过1年？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000820","content":"被保险人因关节炎及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对关节炎及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"其他","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}}]},{"name":"皮肤疾病","diseases":[{"name":"痤疮","ask":"否","questions":[],"direct_result":{"conclusion":"核保通过","exclusion":null,"exclusion_desc":null}},{"name":"银屑病/牛皮癣","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"皮炎","ask":"是","questions":[{"qid":"Q1","text":"是否为银屑病（牛皮癣）/白癜风/系统性红斑狼疮？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否为单次发作的皮炎（病因明确，如接触性、过敏性、脂溢性）？","answers":[{"text":"是","conclusion":"Q3","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q4","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"痊愈至今已超过3个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000821","content":"被保险人因皮炎及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对皮炎及其并发症和后遗症引起的治疗除外"}]},{"qid":"Q4","text":"痊愈至今已超过1年？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000821","content":"被保险人因皮炎及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对皮炎及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"皮肤过敏","ask":"是","questions":[{"qid":"Q1","text":"是否发病中或正在接受检查、治疗？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否为局部皮肤过敏（如颈部、前胸、后背部），且未出现全身症状或肾脏损害？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000822","content":"被保险人因皮肤过敏与相关原发病及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对皮肤过敏与相关原发病及其并发症和后遗症引起的治疗除外"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"痊愈至今已超过3个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000822","content":"被保险人因皮肤过敏与相关原发病及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对皮肤过敏与相关原发病及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"皮下囊肿","ask":"是","questions":[{"qid":"Q1","text":"是否已经手术治疗？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000823","content":"被保险人因皮下囊肿及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对皮下囊肿及其并发症和后遗症引起的治疗除外"}]},{"qid":"Q2","text":"手术后至今已超过6个月，并且没有再复发？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000823","content":"被保险人因皮下囊肿及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对皮下囊肿及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"皮脂（腺）囊肿","ask":"是","questions":[{"qid":"Q1","text":"是否已经手术治疗？","answers":[{"text":"是","conclusion":"Q2","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000824","content":"被保险人因皮脂（腺）囊肿及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对皮脂（腺）囊肿及其并发症和后遗症引起的治疗除外"}]},{"qid":"Q2","text":"手术后至今已超过6个月，并且没有再复发？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000824","content":"被保险人因皮脂（腺）囊肿及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对皮脂（腺）囊肿及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"荨麻疹","ask":"是","questions":[{"qid":"Q1","text":"是否发病中或正在接受检查、治疗？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000825","content":"被保险人因荨麻疹及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对荨麻疹及其并发症和后遗症引起的治疗除外"},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否为局部荨麻症，且痊愈至今已超过6个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000825","content":"被保险人因荨麻疹及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对荨麻疹及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"湿疹","ask":"是","questions":[{"qid":"Q1","text":"是否发病中或正在接受检查、治疗？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000826","content":"被保险人因湿疹及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对湿疹及其并发症和后遗症引起的治疗除外"},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"湿疹范围是否限于身体局部（如耳、手、足部等），且痊愈至今已超过3个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000826","content":"被保险人因湿疹及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对湿疹及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"皮肤癣","ask":"是","questions":[{"qid":"Q1","text":"是否为银屑病（俗称“牛皮癣”）？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否为局部性的皮癣？","answers":[{"text":"是","conclusion":"Q3","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q4","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"痊愈至今已超过6个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000827","content":"被保险人因皮癣及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对皮癣及其并发症和后遗症引起的治疗除外"}]},{"qid":"Q4","text":"痊愈至今已超过1年？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000827","content":"被保险人因皮癣及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对皮癣及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"其他","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}}]},{"name":"外伤","diseases":[{"name":"五官损伤","ask":"是","questions":[{"qid":"Q1","text":"是否多重损伤，或存在任何功能障碍、功能减退、畸形、精神异常等后遗症？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"软组织挫伤","ask":"是","questions":[{"qid":"Q1","text":"是否治疗已结束、无需后续治疗，无任何后遗症？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000828","content":"被保险人因既往陈旧外伤及其后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对既往陈旧外伤及其后遗症引起的保险责任不承担赔付责任。"}]}],"direct_result":null},{"name":"外伤性骨折","ask":"是","questions":[{"qid":"Q1","text":"是否多部位骨折，或反复多次骨折、病理性骨折？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"骨折部位是否为头颅、脊椎(颈椎、胸椎或腰椎)、或股骨(股骨颈、股骨头)？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否已取出或无需取出内固定物（或无内固定物），且已痊愈1年以上，无任何功能障碍或并发症？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"头部外伤（除皮肤损伤外）","ask":"是","questions":[{"qid":"Q1","text":"是否正在接受检查、治疗？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否有昏迷史、癫痫并发症或其它脑外伤后遗症？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"痊愈至今已超过1年，且最近1年内头颅CT及脑电图检查结果均正常？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000829","content":"被保险人因头部外伤及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对头部外伤及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"脊柱外伤","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"关节损伤","ask":"是","questions":[{"qid":"Q1","text":"是否正在接受检查、治疗？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"关节损伤部位是否为大关节（踝关节、膝关节、髋关节、腕关节、肘关节、肩关节）或脊椎关节，或损伤2个或2个以上关节，或有功能障碍/并发症？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"痊愈至今已超过1年？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000830","content":"被保险人因任何关节损伤及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对任何关节损伤及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"其他外伤","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"其他","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}}]},{"name":"良、恶性肿瘤","diseases":[{"name":"血管瘤","ask":"是","questions":[{"qid":"Q1","text":"是否生长于脑、咽喉、心脏、骨骼或软骨、眼、关节等功能部位？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否已手术治愈超过1年，病理为良性，无复发或后遗症状？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000831","content":"被保险人因血管瘤及其并发症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对血管瘤及其并发症引起的保险责任不承担赔付责任。"},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"血管瘤是否位于体表或医生建议目前无需治疗，稳定超过3年，大小<5cm，且无溃疡、无组织压迫或畸形、无感染、无出血史？","answers":[{"text":"是","conclusion":"核保通过","exclusion":{"code":"000832","content":"被保险人因血管瘤、血管畸形及其并发症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对血管瘤、血管畸形及其并发症引起的保险责任不承担赔付责任。"},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"脂肪瘤","ask":"是","questions":[{"qid":"Q1","text":"是否正在接受检查、治疗？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否诊断为恶性脂肪瘤、恶性纤维脂肪瘤？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否已经手术切除，术后病理检查结果为良性，术后至今已超过1年，且最近1年内未再就诊或检查结果均正常？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000833","content":"被保险人因身体任何部位脂肪瘤/纤维脂肪瘤及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对身体任何部位脂肪瘤/纤维脂肪瘤及其并发症和后遗症引起的治疗除外"}]}],"direct_result":null},{"name":"癌症、白血病、淋巴瘤、等各种恶性肿瘤。还未明确性质的肿块、结节、息肉、囊肿或占位","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}},{"name":"其他（不包括已在其他疾病中列明的良、恶性肿瘤）","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}}]},{"name":"怀孕","diseases":[{"name":"怀孕（妊娠期）","ask":"是","questions":[{"qid":"Q1","text":"目前怀孕已超过28周？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否被诊断为高危妊娠（如多胎、妊娠期糖尿病、高血压、先兆子痫、子痫、肾脏疾病、胎盘/胎儿异常、凝血功能障碍、宫颈功能不全等），或曾被医生建议住院治疗？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":null,"exclusion_desc":null}]}],"direct_result":null}]},{"name":"婴幼儿、儿科疾病","diseases":[{"name":"新生儿黄疸","ask":"是","questions":[{"qid":"Q1","text":"是否为生理性黄疸，出生3周内即消退？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否为母乳性黄疸，病程在4周内，且痊愈至今已超过6个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q3","exclusion":null,"exclusion_desc":null}]},{"qid":"Q3","text":"是否已全面检查，排除肝脏、胆道系统、胰腺和血液系统疾病，未发生胆红素脑病、核黄疸，完全康复至今已满1年？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"手足口病","ask":"是","questions":[{"qid":"Q1","text":"是否合并心肌炎、脑炎、脑膜炎、驰张性麻痹？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否已完全康复至今已超过6个月？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"川崎病","ask":"是","questions":[{"qid":"Q1","text":"是否已痊愈，结束治疗至今已满1年，且无心血管系统并发症、冠脉瘤或冠脉扩张等并发症、不伴有心超异常或心电图异常？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"无法投保","exclusion":null,"exclusion_desc":null}]}],"direct_result":null},{"name":"肠套叠","ask":"是","questions":[{"qid":"Q1","text":"是否正在发病中，或在检查、治疗中？","answers":[{"text":"是","conclusion":"无法投保","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"Q2","exclusion":null,"exclusion_desc":null}]},{"qid":"Q2","text":"是否单次发作，且经过手术或气钡灌肠治疗并痊愈满2年，后续无梗阻症状（如腹痛、腹胀、呕吐、排便停止等）？","answers":[{"text":"是","conclusion":"核保通过","exclusion":null,"exclusion_desc":null},{"text":"否","conclusion":"核保通过","exclusion":{"code":"000834","content":"被保险人因肠套叠、肠梗阻、肠粘连及其并发症和后遗症支出医疗费用的，保险人不承担给付保险金责任。"},"exclusion_desc":"对肠套叠、肠梗阻、肠粘连及其并发症和后遗症引起的治疗除外。"}]}],"direct_result":null},{"name":"其他","ask":"否","questions":[],"direct_result":{"conclusion":"无法投保","exclusion":null,"exclusion_desc":null}}]}]};
+let DATA = null;
+
+// ============ 状态 ============
+let currentDisease = null;     // 当前疾病对象
+let currentQid = null;         // 当前问题 qid
+let answerPath = [];           // 答题路径 [{qid, question, answer, conclusion}]
+let allQuestions = {};         // 疾病的 qid->question 映射
+let totalSteps = 0;            // 该疾病最大问题数（用于进度估算）
+
+// ============ 初始化 ============
+async function init(){
+  // 优先使用内联数据（file:// 离线直开也能用），再尝试 fetch 外部 json（便于更新数据）
+  if(window.__QUESTIONS_DATA__){
+    DATA = window.__QUESTIONS_DATA__;
+  }
+  if(!DATA){
+    try{
+      const res = await fetch('questions.json');
+      if(res.ok) DATA = await res.json();
+    }catch(e){}
+  }
+  if(!DATA){
+    document.getElementById('moduleListView').innerHTML = '<div class="search-empty">数据加载失败，请刷新重试。</div>';
+    return;
+  }
+  renderHome();
+  renderModuleList();
+}
+
+function renderHome(){
+  const modules = DATA.modules;
+  const totalDis = modules.reduce((s,m)=>s+m.diseases.length,0);
+  const totalQ = modules.reduce((s,m)=>s+m.diseases.reduce((a,d)=>a+d.questions.length,0),0);
+  document.getElementById('stMod').textContent = modules.length;
+  document.getElementById('stDis').textContent = totalDis;
+  document.getElementById('stQ').textContent = totalQ;
+  document.getElementById('abMod').textContent = modules.length;
+  document.getElementById('abDis').textContent = totalDis;
+  document.getElementById('abQ').textContent = totalQ;
+}
+
+function renderModuleList(){
+  const wrap = document.getElementById('moduleListView');
+  wrap.innerHTML = '';
+  DATA.modules.forEach((m, mi)=>{
+    const card = document.createElement('div');
+    card.className = 'module';
+    const askCount = m.diseases.filter(d=>d.ask==='是').length;
+    const total = m.diseases.length;
+    card.innerHTML = `
+      <div class="module-head" onclick="toggleModule(${mi})">
+        <div>
+          <div class="name">${m.name}</div>
+          <div class="meta">${total} 项 · ${askCount} 项需问答</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="arrow" id="arrow${mi}">▼</span>
+        </div>
+      </div>
+      <div class="module-body" id="body${mi}"></div>
+    `;
+    const body = card.querySelector('.module-body');
+    m.diseases.forEach((d, di)=>{
+      const item = document.createElement('div');
+      item.className = 'disease-item';
+      item.onclick = ()=>startDisease(d);
+      const tagClass = d.ask==='是' ? 'ask' : 'noask';
+      const tagText = d.ask==='是' ? '需问答' : '直接结论';
+      item.innerHTML = `
+        <span class="name">${d.name}</span>
+        <span class="tag ${tagClass}">${tagText}</span>
+        <span class="arrow">›</span>
+      `;
+      body.appendChild(item);
+    });
+    wrap.appendChild(card);
+  });
+}
+
+function toggleModule(mi){
+  const body = document.getElementById('body'+mi);
+  const arrow = document.getElementById('arrow'+mi);
+  const isOpen = body.classList.contains('open');
+  // 折叠所有
+  document.querySelectorAll('.module-body').forEach(b=>b.classList.remove('open'));
+  document.querySelectorAll('.module-head .arrow').forEach(a=>a.classList.remove('open'));
+  if(!isOpen){
+    body.classList.add('open');
+    arrow.classList.add('open');
+  }
+}
+
+// ============ 搜索 ============
+document.getElementById('searchInput').addEventListener('input', function(e){
+  const kw = e.target.value.trim().toLowerCase();
+  const list = document.getElementById('moduleListView');
+  const result = document.getElementById('searchResultView');
+  if(!kw){
+    list.classList.remove('hidden');
+    result.classList.add('hidden');
+    result.innerHTML = '';
+    return;
+  }
+  list.classList.add('hidden');
+  result.classList.remove('hidden');
+  const matches = [];
+  DATA.modules.forEach(m=>{
+    m.diseases.forEach(d=>{
+      if(d.name.toLowerCase().includes(kw) || m.name.toLowerCase().includes(kw)){
+        matches.push({module:m, disease:d});
+      }
+    });
+  });
+  if(matches.length===0){
+    result.innerHTML = '<div class="search-empty">未找到相关疾病，请换个关键词试试。</div>';
+    return;
+  }
+  result.innerHTML = '';
+  matches.forEach(({module,disease})=>{
+    const item = document.createElement('div');
+    item.className = 'disease-item';
+    item.style.cssText = 'background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.06);border-radius:8px;padding:12px;cursor:pointer;';
+    item.onclick = ()=>startDisease(disease);
+    const tagClass = disease.ask==='是' ? 'ask' : 'noask';
+    const tagText = disease.ask==='是' ? '需问答' : '直接结论';
+    item.innerHTML = `
+      <div style="flex:1;">
+        <span class="module-label">${module.name}</span>
+        <div class="name">${disease.name}</div>
+      </div>
+      <span class="tag ${tagClass}">${tagText}</span>
+      <span class="arrow">›</span>
+    `;
+    result.appendChild(item);
+  });
+});
+
+// ============ 问答流程 ============
+function startDisease(disease){
+  currentDisease = disease;
+  answerPath = [];
+  allQuestions = {};
+  disease.questions.forEach(q=>{ allQuestions[q.qid] = q; });
+  totalSteps = disease.questions.length;
+
+  // 切换视图
+  document.getElementById('homeView').classList.add('hidden');
+  document.getElementById('resultView').classList.add('hidden');
+  document.getElementById('flowView').classList.remove('hidden');
+  document.getElementById('aboutView').classList.add('hidden');
+  hideBottomBar();
+
+  if(disease.ask !== '是' || disease.questions.length === 0){
+    // 直接结论
+    const dr = disease.direct_result;
+    showResult(dr.conclusion, dr.exclusion, dr.exclusion_desc, []);
+    return;
+  }
+  currentQid = disease.questions[0].qid;
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = allQuestions[currentQid];
+  if(!q){
+    // 找不到目标问题，异常
+    showResult('无法投保', null, null, answerPath);
+    return;
+  }
+  // 面包屑
+  const bc = document.getElementById('breadcrumb');
+  bc.innerHTML = `
+    <span onclick="goHome()" style="cursor:pointer;">首页</span>
+    <span class="sep">›</span>
+    <span>${currentDisease.name}</span>
+  `;
+  // 进度
+  const stepIdx = answerPath.length;
+  const pct = totalSteps > 0 ? Math.round((stepIdx / totalSteps) * 100) : 0;
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progStep').textContent = `第 ${stepIdx + 1} 步 / 共 ${totalSteps} 题左右`;
+
+  // 问题卡片
+  const area = document.getElementById('questionArea');
+  area.innerHTML = '';
+  const card = document.createElement('div');
+  card.className = 'question-card';
+  card.innerHTML = `
+    <span class="q-tag">${q.qid}</span>
+    <div class="q-text">${q.text}</div>
+    <div class="answer-list"></div>
+  `;
+  const ansList = card.querySelector('.answer-list');
+  q.answers.forEach((a, ai)=>{
+    const btn = document.createElement('button');
+    btn.className = 'answer-btn';
+    btn.innerHTML = `<span class="dot"></span><span>${a.text}</span>`;
+    btn.onclick = ()=>chooseAnswer(a);
+    ansList.appendChild(btn);
+  });
+  area.appendChild(card);
+
+  // 历史路径
+  renderHistoryPath();
+
+  // 底部栏
+  showBottomBar('flow');
+}
+
+function chooseAnswer(answer){
+  const q = allQuestions[currentQid];
+  answerPath.push({
+    qid: currentQid,
+    question: q.text,
+    answer: answer.text,
+    conclusion: answer.conclusion,
+    exclusion: answer.exclusion,
+    exclusion_desc: answer.exclusion_desc
+  });
+  const c = answer.conclusion;
+  if(c === '核保通过'){
+    showResult('核保通过', answer.exclusion, answer.exclusion_desc, answerPath);
+  }else if(c === '无法投保'){
+    showResult('无法投保', null, null, answerPath);
+  }else if(/^Q\d+$/.test(c)){
+    currentQid = c;
+    renderQuestion();
+  }else{
+    showResult('无法投保', null, null, answerPath);
+  }
+}
+
+function renderHistoryPath(){
+  const hp = document.getElementById('historyPath');
+  const list = document.getElementById('historyList');
+  if(answerPath.length === 0){
+    hp.classList.add('hidden');
+    return;
+  }
+  hp.classList.remove('hidden');
+  list.innerHTML = '';
+  answerPath.forEach(p=>{
+    const item = document.createElement('div');
+    item.className = 'ht-item';
+    item.innerHTML = `<div class="q">${p.qid}：${truncate(p.question, 40)}</div><div class="a">${truncate(p.answer, 20)}</div>`;
+    list.appendChild(item);
+  });
+}
+
+function truncate(s, n){
+  if(!s) return '';
+  return s.length > n ? s.slice(0, n) + '…' : s;
+}
+
+// ============ 结论页 ============
+function showResult(conclusion, exclusion, exclusionDesc, path){
+  document.getElementById('flowView').classList.add('hidden');
+  document.getElementById('homeView').classList.add('hidden');
+  document.getElementById('aboutView').classList.add('hidden');
+  document.getElementById('resultView').classList.remove('hidden');
+
+  const card = document.getElementById('resultCard');
+  const icon = document.getElementById('rIcon');
+  const title = document.getElementById('rTitle');
+  const desc = document.getElementById('rDesc');
+  const diseaseLabel = document.getElementById('rDisease');
+
+  diseaseLabel.textContent = '疾病：' + currentDisease.name;
+
+  if(conclusion === '核保通过'){
+    card.className = 'result-card pass';
+    icon.textContent = '✓';
+    title.textContent = '核保通过';
+    desc.textContent = exclusion ? '可承保，但存在以下除外责任' : '该疾病情况符合承保条件，核保通过。';
+  }else{
+    card.className = 'result-card fail';
+    icon.textContent = '✕';
+    title.textContent = '无法投保';
+    desc.textContent = '该疾病情况不符合本产品的承保条件，无法投保。';
+  }
+
+  // 除外责任
+  const exArea = document.getElementById('exclusionArea');
+  exArea.innerHTML = '';
+  if(exclusion && exclusion.content){
+    const exCard = document.createElement('div');
+    exCard.className = 'exclusion-card';
+    exCard.innerHTML = `
+      <div class="ex-head">
+        <span class="badge">除外</span>
+        <span class="title">除外责任条款</span>
+        <span class="ex-code">${exclusion.code || ''}</span>
+      </div>
+      <div class="ex-content">${exclusion.content}</div>
+      ${exclusionDesc ? `<div class="ex-desc">说明：${exclusionDesc}</div>` : ''}
+    `;
+    exArea.appendChild(exCard);
+  }
+
+  // 答题路径
+  const pathList = document.getElementById('pathList');
+  pathList.innerHTML = '';
+  if(path.length === 0){
+    pathList.innerHTML = '<div style="font-size:13px;color:#8c8c8c;">该疾病无需问答，直接给出结论。</div>';
+  }else{
+    path.forEach(p=>{
+      const item = document.createElement('div');
+      item.className = 'pc-item';
+      item.innerHTML = `<div class="pc-q">${p.qid}：${p.question}</div><div class="pc-a">${p.answer}</div>`;
+      pathList.appendChild(item);
+    });
+  }
+
+  showBottomBar('result');
+}
+
+// ============ 导航 ============
+function prevStep(){
+  if(answerPath.length === 0){
+    goHome();
+    return;
+  }
+  const last = answerPath.pop();
+  currentQid = last.qid;
+  document.getElementById('resultView').classList.add('hidden');
+  document.getElementById('flowView').classList.remove('hidden');
+  renderQuestion();
+}
+
+function restartCurrent(){
+  if(currentDisease){
+    startDisease(currentDisease);
+  }
+}
+
+function goHome(){
+  document.getElementById('flowView').classList.add('hidden');
+  document.getElementById('resultView').classList.add('hidden');
+  document.getElementById('aboutView').classList.add('hidden');
+  document.getElementById('homeView').classList.remove('hidden');
+  hideBottomBar();
+  document.getElementById('searchInput').value = '';
+  document.getElementById('moduleListView').classList.remove('hidden');
+  document.getElementById('searchResultView').classList.add('hidden');
+  document.getElementById('searchResultView').innerHTML = '';
+  answerPath = [];
+  currentDisease = null;
+  currentQid = null;
+}
+
+function showAbout(){
+  // 在首页点说明 -> 显示关于页
+  document.getElementById('homeView').classList.add('hidden');
+  document.getElementById('flowView').classList.add('hidden');
+  document.getElementById('resultView').classList.add('hidden');
+  document.getElementById('aboutView').classList.remove('hidden');
+  hideBottomBar();
+  renderModuleStats();
+}
+
+function closeAbout(){
+  document.getElementById('aboutModal').classList.remove('show');
+}
+
+function renderModuleStats(){
+  const wrap = document.getElementById('moduleStats');
+  if(!DATA) return;
+  const maxCount = Math.max(...DATA.modules.map(m=>m.diseases.length));
+  wrap.innerHTML = '';
+  DATA.modules.forEach(m=>{
+    const row = document.createElement('div');
+    row.className = 'ms-row';
+    const pct = Math.round((m.diseases.length / maxCount) * 100);
+    row.innerHTML = `
+      <span class="ms-name">${m.name}</span>
+      <div class="ms-bar"><div class="f" style="width:${pct}%"></div></div>
+      <span class="ms-num">${m.diseases.length}</span>
+    `;
+    wrap.appendChild(row);
+  });
+}
+
+// ============ 底部栏 ============
+function showBottomBar(type){
+  const bar = document.getElementById('bottomBar');
+  bar.classList.add('show');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnRestart = document.getElementById('btnRestart');
+  const btnBackHome = document.getElementById('btnBackHome');
+  if(type === 'flow'){
+    btnPrev.style.display = '';
+    btnPrev.textContent = answerPath.length > 0 ? '上一步' : '返回首页';
+    btnRestart.style.display = 'none';
+    btnBackHome.style.display = 'none';
+  }else if(type === 'result'){
+    btnPrev.style.display = '';
+    btnPrev.textContent = '回溯答题';
+    btnRestart.style.display = '';
+    btnBackHome.style.display = '';
+  }
+}
+
+function hideBottomBar(){
+  document.getElementById('bottomBar').classList.remove('show');
+}
+
+// 重写 btnPrev 在结果页的行为
+document.getElementById('btnPrev').addEventListener('click', function(e){
+  // 如果在结果页且没有答题路径，直接回首页
+  if(!document.getElementById('resultView').classList.contains('hidden')){
+    if(answerPath.length > 0){
+      // 回到问答页上一步
+      prevStep();
+    }else{
+      goHome();
+    }
+    e.stopPropagation();
+  }else if(answerPath.length === 0){
+    goHome();
+  }
+});
+
+// ============ PWA Service Worker 注册 ============
+// 仅在 http/https 下注册（file:// 直开时跳过，避免报错）
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').then(()=>{
+      console.log('SW registered');
+    }).catch(err=>{
+      console.log('SW register failed:', err);
+    });
+  });
+}
+
+// 启动
+init();
+</script>
+</body>
+</html>
